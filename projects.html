@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Projects — Nordic Film Labs</title>
+  <meta name="description" content="Explore the Nordic Film Labs production portfolio — film fundraising, brand partnerships, and co-productions from Denmark and beyond."/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    /* ── FILTER BAR ── */
+    .filter-bar { background:var(--gray-dark); padding:0 48px; border-bottom:1px solid rgba(201,168,76,.1); display:flex; align-items:center; gap:0; overflow-x:auto; }
+    .filter-btn { font-family:var(--font-mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gray-text); padding:20px 28px; border:none; background:none; cursor:pointer; border-bottom:2px solid transparent; white-space:nowrap; transition:all .3s; }
+    .filter-btn.active, .filter-btn:hover { color:var(--gold); border-bottom-color:var(--gold); }
+
+    /* ── POSTER GRID ── */
+    .projects-section { background:var(--black); padding:80px 48px; }
+    .poster-shelf { display:grid; grid-template-columns:repeat(4,1fr); gap:20px; }
+    .poster-card { position:relative; cursor:pointer; }
+    .poster-wrap { position:relative; aspect-ratio:2/3; overflow:hidden; background:var(--gray-dark); }
+    .poster-wrap img { width:100%; height:100%; object-fit:cover; filter:brightness(.65) saturate(.75); transition:transform .6s ease,filter .4s; display:block; }
+    .poster-card:hover .poster-wrap img { transform:scale(1.05); filter:brightness(.85) saturate(1); }
+    .poster-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(8,8,8,.98) 0%,rgba(8,8,8,.45) 35%,rgba(8,8,8,.05) 65%,rgba(8,8,8,.2) 100%); }
+    .poster-badge { position:absolute; top:14px; left:14px; font-family:var(--font-mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; background:var(--gold); color:var(--black); padding:4px 10px; }
+    .poster-status { position:absolute; top:14px; right:14px; font-family:var(--font-mono); font-size:9px; letter-spacing:.14em; text-transform:uppercase; color:rgba(240,237,230,.5); border:1px solid rgba(240,237,230,.2); padding:4px 10px; }
+    .poster-status.active { color:#7ecfa0; border-color:rgba(126,207,160,.4); }
+    .poster-info { position:absolute; bottom:0; left:0; right:0; padding:22px 18px 18px; }
+    .poster-genre { font-family:var(--font-mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:5px; }
+    .poster-title { font-family:var(--font-display); font-size:24px; letter-spacing:.04em; line-height:1.05; margin-bottom:6px; }
+    .poster-meta { font-size:12px; color:rgba(240,237,230,.4); font-style:italic; }
+    .poster-cta { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; opacity:0; transition:opacity .3s; background:rgba(8,8,8,.4); }
+    .poster-card:hover .poster-cta { opacity:1; }
+    .poster-cta-btn { font-family:var(--font-mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); border:1px solid var(--gold); padding:12px 24px; background:none; }
+
+    /* ── PROJECT DETAIL MODAL ── */
+    .proj-modal { display:none; position:fixed; inset:0; z-index:9000; background:rgba(0,0,0,.92); overflow-y:auto; }
+    .proj-modal.open { display:flex; align-items:flex-start; justify-content:center; padding:80px 24px 60px; }
+    .proj-modal-inner { background:var(--gray-dark); max-width:1000px; width:100%; position:relative; animation:slideUp .4s ease; }
+    @keyframes slideUp { from{opacity:0;transform:translateY(40px)} to{opacity:1;transform:translateY(0)} }
+    .proj-modal-close { position:absolute; top:24px; right:24px; font-family:var(--font-mono); font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--gold); background:none; border:none; cursor:pointer; z-index:2; }
+    .proj-modal-hero { position:relative; height:360px; overflow:hidden; }
+    .proj-modal-hero img { width:100%; height:100%; object-fit:cover; filter:brightness(.4) saturate(.7); }
+    .proj-modal-hero-overlay { position:absolute; inset:0; background:linear-gradient(to top,var(--gray-dark) 0%,transparent 50%); }
+    .proj-modal-hero-content { position:absolute; bottom:0; left:0; padding:40px; }
+    .proj-modal-genre { font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+    .proj-modal-title { font-family:var(--font-display); font-size:56px; letter-spacing:.03em; line-height:.95; }
+    .proj-modal-body { padding:48px 40px; display:grid; grid-template-columns:2fr 1fr; gap:48px; }
+    .proj-modal-desc p { font-size:16px; color:rgba(240,237,230,.7); line-height:1.7; font-weight:300; margin-bottom:20px; }
+    .proj-modal-meta { display:flex; flex-direction:column; gap:0; }
+    .proj-meta-row { padding:14px 0; border-bottom:1px solid rgba(201,168,76,.1); display:flex; flex-direction:column; gap:4px; }
+    .proj-meta-label { font-family:var(--font-mono); font-size:9px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); }
+    .proj-meta-val { font-size:15px; color:rgba(240,237,230,.75); }
+    .proj-modal-actions { display:flex; gap:16px; margin-top:32px; flex-wrap:wrap; }
+
+    /* ── FEATURED WIDE CARD ── */
+    .featured-project { background:var(--gray-dark); margin:0 48px 20px; display:grid; grid-template-columns:1fr 1fr; min-height:480px; position:relative; overflow:hidden; cursor:pointer; }
+    .featured-project:hover .feat-img img { transform:scale(1.04); filter:brightness(.5) saturate(.9); }
+    .feat-img { position:relative; overflow:hidden; }
+    .feat-img img { width:100%; height:100%; object-fit:cover; filter:brightness(.4) saturate(.7); transition:transform .6s,filter .4s; display:block; }
+    .feat-overlay { position:absolute; inset:0; background:linear-gradient(to right,rgba(26,26,26,.95) 0%,transparent 60%); }
+    .feat-content { padding:64px 56px; display:flex; flex-direction:column; justify-content:center; position:relative; z-index:1; }
+    .feat-badge { font-family:var(--font-mono); font-size:9px; letter-spacing:.2em; text-transform:uppercase; background:var(--gold); color:var(--black); padding:5px 12px; display:inline-block; margin-bottom:24px; width:fit-content; }
+    .feat-title { font-family:var(--font-display); font-size:52px; letter-spacing:.03em; line-height:1; margin-bottom:16px; }
+    .feat-desc { font-size:15px; color:rgba(240,237,230,.55); line-height:1.65; font-weight:300; margin-bottom:28px; max-width:400px; }
+    .feat-meta-row { display:flex; gap:32px; flex-wrap:wrap; }
+    .feat-meta-item { display:flex; flex-direction:column; gap:4px; }
+    .feat-meta-label { font-family:var(--font-mono); font-size:9px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); }
+    .feat-meta-val { font-size:14px; color:rgba(240,237,230,.6); }
+
+    /* ── PITCH CTA ── */
+    .pitch-cta { background:var(--gray-dark); margin:60px 48px 0; padding:60px; display:flex; align-items:center; justify-content:space-between; gap:40px; flex-wrap:wrap; border:1px solid rgba(201,168,76,.12); }
+    .pitch-cta-text h3 { font-family:var(--font-display); font-size:40px; letter-spacing:.04em; margin-bottom:8px; }
+    .pitch-cta-text h3 em { color:var(--gold); font-style:normal; }
+    .pitch-cta-text p { font-size:16px; color:rgba(240,237,230,.5); font-style:italic; }
+
+    @media (max-width:1100px) { .poster-shelf { grid-template-columns:repeat(3,1fr); } }
+    @media (max-width:900px) {
+      .filter-bar { padding:0 24px; }
+      .projects-section { padding:60px 24px; }
+      .poster-shelf { grid-template-columns:repeat(2,1fr); gap:12px; }
+      .featured-project { grid-template-columns:1fr; margin:0 24px 16px; }
+      .feat-img { min-height:260px; }
+      .feat-overlay { background:linear-gradient(to top,rgba(26,26,26,.95) 0%,transparent 70%); }
+      .feat-content { padding:32px 28px; }
+      .pitch-cta { margin:40px 24px 0; padding:40px 28px; }
+      .proj-modal-body { grid-template-columns:1fr; }
+      .proj-modal-hero { height:260px; }
+      .proj-modal-title { font-size:40px; }
+    }
+    @media (max-width:600px) { .poster-shelf { grid-template-columns:repeat(2,1fr); gap:8px; } .poster-title { font-size:18px; } }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="projects.html">Projects</a>
+  <a href="contact.html">Contact</a>
+</div>
+
+<nav id="mainNav">
+  <a href="index.html" class="nav-logo">NORDIC<span>.</span>FILM LABS</a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html" class="active">Projects</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta">Get in Touch</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<header class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=1800&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-overlay-l"></div>
+  <div class="page-breadcrumb"><a href="index.html">Home</a> / Projects</div>
+  <h1 class="page-title">OUR<br><em>PRODUCTIONS</em></h1>
+  <p class="page-subtitle">Films we've financed, branded, and believed in — from pitch to premiere.</p>
+</header>
+
+<!-- TICKER -->
+<div class="ticker-wrap" aria-hidden="true">
+  <div class="ticker">
+    <span class="ticker-item">Kessler – The Viking Warrior</span>
+    <span class="ticker-item">The Blue Mauritius</span>
+    <span class="ticker-item">DFC Fund I</span>
+    <span class="ticker-item">Coming 2026</span>
+    <span class="ticker-item">Kessler – The Viking Warrior</span>
+    <span class="ticker-item">The Blue Mauritius</span>
+    <span class="ticker-item">DFC Fund I</span>
+    <span class="ticker-item">Coming 2026</span>
+  </div>
+</div>
+
+<!-- FEATURED PROJECT -->
+<div style="padding-top:80px;background:var(--black);">
+  <div style="padding:0 48px;margin-bottom:24px;">
+    <div class="section-label">Featured Project</div>
+  </div>
+  <div class="featured-project" onclick="openProject('kessler')">
+    <div class="feat-img">
+      <img src="https://images.unsplash.com/photo-1502872364588-894d7d6ddfab?w=1200&q=80" alt="Kessler – The Viking Warrior" loading="lazy"/>
+      <div class="feat-overlay"></div>
+    </div>
+    <div class="feat-content">
+      <span class="feat-badge">● Currently Fundraising</span>
+      <h2 class="feat-title">KESSLER — THE VIKING WARRIOR</h2>
+      <p class="feat-desc">An epic action-historical drama set in the world of the Norse warriors. Directed by Brian Sean Tange for Brightside Pictures — currently raising DKK 4.5M in private equity.</p>
+      <div class="feat-meta-row">
+        <div class="feat-meta-item"><span class="feat-meta-label">Director</span><span class="feat-meta-val">Brian Sean Tange</span></div>
+        <div class="feat-meta-item"><span class="feat-meta-label">Budget</span><span class="feat-meta-val">DKK 4.5M Raise</span></div>
+        <div class="feat-meta-item"><span class="feat-meta-label">Genre</span><span class="feat-meta-val">Action · Historical</span></div>
+        <div class="feat-meta-item"><span class="feat-meta-label">Producer</span><span class="feat-meta-val">Brightside Pictures</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <button class="filter-btn active" data-filter="all">All Projects</button>
+  <button class="filter-btn" data-filter="fundraising">Fundraising</button>
+  <button class="filter-btn" data-filter="active">Active</button>
+  <button class="filter-btn" data-filter="development">In Development</button>
+  <button class="filter-btn" data-filter="closed">Closed</button>
+</div>
+
+<!-- POSTER GRID -->
+<section class="projects-section">
+  <div class="poster-shelf" id="posterGrid">
+
+    <div class="poster-card fade-up" data-category="fundraising" onclick="openProject('kessler')">
+      <div class="poster-wrap">
+        <img src="https://images.unsplash.com/photo-1502872364588-894d7d6ddfab?w=700&q=85" alt="Kessler – The Viking Warrior" loading="lazy"/>
+        <div class="poster-overlay"></div>
+        <span class="poster-badge">Feature Film</span>
+        <span class="poster-status active">● Fundraising</span>
+        <div class="poster-info">
+          <div class="poster-genre">Action · Historical Drama</div>
+          <h3 class="poster-title">KESSLER<br>THE VIKING<br>WARRIOR</h3>
+          <p class="poster-meta">Dir. Brian Sean Tange · Brightside Pictures</p>
+        </div>
+        <div class="poster-cta"><button class="poster-cta-btn">View Project</button></div>
+      </div>
+    </div>
+
+    <div class="poster-card fade-up" data-category="active" onclick="openProject('mauritius')">
+      <div class="poster-wrap">
+        <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=700&q=85" alt="The Blue Mauritius" loading="lazy"/>
+        <div class="poster-overlay"></div>
+        <span class="poster-badge">Feature Film</span>
+        <span class="poster-status active">● Active</span>
+        <div class="poster-info">
+          <div class="poster-genre">Thriller · Mystery</div>
+          <h3 class="poster-title">THE BLUE<br>MAURITIUS</h3>
+          <p class="poster-meta">Dir. Brian Sean Tange · Cannes showcase</p>
+        </div>
+        <div class="poster-cta"><button class="poster-cta-btn">View Project</button></div>
+      </div>
+    </div>
+
+    <div class="poster-card fade-up" data-category="closed" onclick="openProject('dfc')">
+      <div class="poster-wrap">
+        <img src="https://images.unsplash.com/photo-1518929458119-e5bf444c30f4?w=700&q=85" alt="DFC Fund I" loading="lazy"/>
+        <div class="poster-overlay"></div>
+        <span class="poster-badge">Film Fund</span>
+        <span class="poster-status">● Closed</span>
+        <div class="poster-info">
+          <div class="poster-genre">Investment Fund · DKK 100M</div>
+          <h3 class="poster-title">DFC<br>FUND I</h3>
+          <p class="poster-meta">Danish Film Collective · LP structure</p>
+        </div>
+        <div class="poster-cta"><button class="poster-cta-btn">View Project</button></div>
+      </div>
+    </div>
+
+    <div class="poster-card fade-up" data-category="development" onclick="openProject('untitled')">
+      <div class="poster-wrap">
+        <img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=700&q=85" alt="Untitled 2026" loading="lazy"/>
+        <div class="poster-overlay"></div>
+        <span class="poster-badge">Co-Production</span>
+        <span class="poster-status">● In Development</span>
+        <div class="poster-info">
+          <div class="poster-genre">Coming 2026</div>
+          <h3 class="poster-title">UNTITLED<br>PROJECT</h3>
+          <p class="poster-meta">Seeking co-production partners</p>
+        </div>
+        <div class="poster-cta"><button class="poster-cta-btn">View Project</button></div>
+      </div>
+    </div>
+
+    <!-- Placeholder slots for future projects -->
+    <div class="poster-card fade-up" data-category="development" onclick="openProject('slot')">
+      <div class="poster-wrap" style="background:var(--gray-dark);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;">
+        <svg width="40" height="40" viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="19" stroke="rgba(201,168,76,.3)" stroke-width="1"/><line x1="20" y1="10" x2="20" y2="30" stroke="rgba(201,168,76,.5)" stroke-width="1"/><line x1="10" y1="20" x2="30" y2="20" stroke="rgba(201,168,76,.5)" stroke-width="1"/></svg>
+        <div style="font-family:var(--font-mono);font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:rgba(201,168,76,.4);text-align:center;">Your Project<br>Here</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- PITCH CTA -->
+  <div class="pitch-cta fade-up" style="margin:60px 0 0;">
+    <div class="pitch-cta-text">
+      <h3>HAVE A PROJECT<br>IN <em>DEVELOPMENT?</em></h3>
+      <p>We're always looking for compelling stories and serious productions to support.</p>
+    </div>
+    <a href="contact.html" class="btn-primary">Submit Your Film</a>
+  </div>
+</section>
+
+<!-- PROJECT MODALS -->
+<div class="proj-modal" id="modal-kessler">
+  <div class="proj-modal-inner">
+    <button class="proj-modal-close" onclick="closeProject('kessler')">✕ Close</button>
+    <div class="proj-modal-hero">
+      <img src="https://images.unsplash.com/photo-1502872364588-894d7d6ddfab?w=1200&q=80" alt="Kessler" loading="lazy"/>
+      <div class="proj-modal-hero-overlay"></div>
+      <div class="proj-modal-hero-content">
+        <div class="proj-modal-genre">Feature Film — Action · Historical Drama</div>
+        <h2 class="proj-modal-title">KESSLER — THE<br>VIKING WARRIOR</h2>
+      </div>
+    </div>
+    <div class="proj-modal-body">
+      <div class="proj-modal-desc">
+        <p>An epic action-historical drama set against the raw, brutal world of the Norse warriors. <em>Kessler – The Viking Warrior</em> follows a disgraced warrior who must reclaim his honour through a journey across the Norse lands — a story of identity, sacrifice, and belonging told through visceral action and cinematic scope.</p>
+        <p>Directed by Brian Sean Tange for Brightside Pictures, the film is currently in pre-production and actively raising DKK 4.5M in private equity through Nordic Film Labs.</p>
+        <p>The financing structure features a fully ring-fenced SPV, ECA escrow mechanics for investor protection, and a clear waterfall recoupment model. Investors have access to a full documentation suite including investment agreement, FAQ appendix, and optional side letter granting future film fund participation at a discount.</p>
+        <div class="proj-modal-actions">
+          <a href="contact.html" class="btn-primary">Invest in This Film</a>
+          <a href="contact.html" class="btn-outline">Brand Partnership Enquiry</a>
+        </div>
+      </div>
+      <div class="proj-modal-meta">
+        <div class="proj-meta-row"><span class="proj-meta-label">Status</span><span class="proj-meta-val" style="color:#7ecfa0;">● Actively Fundraising</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Director</span><span class="proj-meta-val">Brian Sean Tange</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Production Co.</span><span class="proj-meta-val">Brightside Pictures</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Raise Target</span><span class="proj-meta-val">DKK 4,500,000</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Structure</span><span class="proj-meta-val">SPV · ECA Escrow</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Genre</span><span class="proj-meta-val">Action · Historical Drama</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Format</span><span class="proj-meta-val">Feature Film</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Finance Lead</span><span class="proj-meta-val">Nordic Film Labs</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="proj-modal" id="modal-mauritius">
+  <div class="proj-modal-inner">
+    <button class="proj-modal-close" onclick="closeProject('mauritius')">✕ Close</button>
+    <div class="proj-modal-hero">
+      <img src="https://images.unsplash.com/photo-1505118380757-91f5f5632de0?w=1200&q=80" alt="The Blue Mauritius" loading="lazy"/>
+      <div class="proj-modal-hero-overlay"></div>
+      <div class="proj-modal-hero-content">
+        <div class="proj-modal-genre">Feature Film — Thriller · Mystery</div>
+        <h2 class="proj-modal-title">THE BLUE<br>MAURITIUS</h2>
+      </div>
+    </div>
+    <div class="proj-modal-body">
+      <div class="proj-modal-desc">
+        <p>A high-stakes international thriller centred on the world's most valuable postage stamp — a story of obsession, forgery, and the lengths wealthy collectors will go to possess what cannot be owned.</p>
+        <p>Directed by Brian Sean Tange, the film features an international cast including Gabriel Byrne and Elizabeth Hurley, with production targeting a Cannes festival showcase for maximum international market exposure.</p>
+        <p>Nordic Film Labs is managing brand partnership strategy for the production — including a prestigious Cannes yacht sponsorship programme targeting luxury brands and high-net-worth individual partners seeking elite festival exposure.</p>
+        <div class="proj-modal-actions">
+          <a href="contact.html" class="btn-primary">Brand Partnership Enquiry</a>
+          <a href="contact.html" class="btn-outline">Cannes Sponsorship</a>
+        </div>
+      </div>
+      <div class="proj-modal-meta">
+        <div class="proj-meta-row"><span class="proj-meta-label">Status</span><span class="proj-meta-val" style="color:#7ecfa0;">● Active Production</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Director</span><span class="proj-meta-val">Brian Sean Tange</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Cast</span><span class="proj-meta-val">Gabriel Byrne<br>Elizabeth Hurley</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Festival Target</span><span class="proj-meta-val">Cannes Film Festival</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">NFL Role</span><span class="proj-meta-val">Brand Partnerships</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Genre</span><span class="proj-meta-val">Thriller · Mystery</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Format</span><span class="proj-meta-val">Feature Film</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="proj-modal" id="modal-dfc">
+  <div class="proj-modal-inner">
+    <button class="proj-modal-close" onclick="closeProject('dfc')">✕ Close</button>
+    <div class="proj-modal-hero">
+      <img src="https://images.unsplash.com/photo-1518929458119-e5bf444c30f4?w=1200&q=80" alt="DFC Fund I" loading="lazy"/>
+      <div class="proj-modal-hero-overlay"></div>
+      <div class="proj-modal-hero-content">
+        <div class="proj-modal-genre">Film Investment Fund — DKK 100M</div>
+        <h2 class="proj-modal-title">DFC<br>FUND I</h2>
+      </div>
+    </div>
+    <div class="proj-modal-body">
+      <div class="proj-modal-desc">
+        <p>Danish Film Collective Fund I is a proposed DKK 100M film investment fund structured on LP-facing VC conventions. The fund was designed to back a slate of Nordic and international co-productions through an AI-driven production pipeline.</p>
+        <p>The fund's signature innovation is the "Fast Pipeline Model™" — a production approach leveraging 10 specialised AI agents across development, scheduling, casting, budgeting, marketing, and distribution — dramatically compressing time-to-screen for each production.</p>
+        <p>DFC Fund I reached its target raise and is now closed to new investors. Nordic Film Labs served as the primary investor relations and fund structuring advisor throughout the raise process.</p>
+      </div>
+      <div class="proj-modal-meta">
+        <div class="proj-meta-row"><span class="proj-meta-label">Status</span><span class="proj-meta-val">● Closed</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Fund Size</span><span class="proj-meta-val">DKK 100,000,000</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Structure</span><span class="proj-meta-val">LP / VC Convention</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Innovation</span><span class="proj-meta-val">Fast Pipeline Model™</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">AI Agents</span><span class="proj-meta-val">10 Production Agents</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">NFL Role</span><span class="proj-meta-val">Fund Structuring & IR</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Entity</span><span class="proj-meta-val">Danish Film Collective</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="proj-modal" id="modal-untitled">
+  <div class="proj-modal-inner">
+    <button class="proj-modal-close" onclick="closeProject('untitled')">✕ Close</button>
+    <div class="proj-modal-hero">
+      <img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=1200&q=80" alt="Untitled 2026" loading="lazy"/>
+      <div class="proj-modal-hero-overlay"></div>
+      <div class="proj-modal-hero-content">
+        <div class="proj-modal-genre">Co-Production — Coming 2026</div>
+        <h2 class="proj-modal-title">UNTITLED<br>PROJECT</h2>
+      </div>
+    </div>
+    <div class="proj-modal-body">
+      <div class="proj-modal-desc">
+        <p>An international co-production currently in active development. The project brings a distinctly Nordic voice to a story with universal appeal — combining Scandinavian production values with international commercial ambition.</p>
+        <p>We are currently seeking co-production partners, co-financiers, and brand partners with alignment to the project's themes and aesthetic. The financing structure is yet to be finalised and will be tailored to suit the right combination of partners.</p>
+        <p>Contact us to express interest or to submit your own project for consideration. We are actively looking for compelling stories and strong creative teams to support through our full suite of finance and brand partnership services.</p>
+        <div class="proj-modal-actions">
+          <a href="contact.html" class="btn-primary">Express Interest</a>
+          <a href="contact.html" class="btn-outline">Submit Your Project</a>
+        </div>
+      </div>
+      <div class="proj-modal-meta">
+        <div class="proj-meta-row"><span class="proj-meta-label">Status</span><span class="proj-meta-val">● In Development</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Target Release</span><span class="proj-meta-val">2026</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Format</span><span class="proj-meta-val">Feature Film (TBC)</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">Seeking</span><span class="proj-meta-val">Co-producers<br>Co-financiers<br>Brand Partners</span></div>
+        <div class="proj-meta-row"><span class="proj-meta-label">NFL Role</span><span class="proj-meta-val">Full-Service Advisory</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="proj-modal" id="modal-slot">
+  <div class="proj-modal-inner">
+    <button class="proj-modal-close" onclick="closeProject('slot')">✕ Close</button>
+    <div style="padding:80px 48px;text-align:center;">
+      <div class="section-label" style="justify-content:center;">Your Project</div>
+      <h2 style="font-family:var(--font-display);font-size:56px;margin-bottom:24px;">COULD THIS<br>BE <span style="color:var(--gold);">YOUR FILM?</span></h2>
+      <p style="font-size:18px;color:rgba(240,237,230,.55);font-style:italic;max-width:400px;margin:0 auto 40px;line-height:1.6;">We're always looking for compelling stories and serious productions. Submit your project and let's see if we're a fit.</p>
+      <a href="contact.html" class="btn-primary">Submit Your Film</a>
+    </div>
+  </div>
+</div>
+
+<!-- SCROLLING REEL -->
+<div class="img-reel" aria-hidden="true">
+  <div class="reel-strip">
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1540655037529-dec987208707?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1601506521937-0121a7fc2a6b?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1549213783-8284d0336c4f?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1540655037529-dec987208707?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1601506521937-0121a7fc2a6b?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1549213783-8284d0336c4f?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=780&q=70" alt="" loading="lazy"/></div>
+  </div>
+</div>
+
+<footer>
+  <a href="index.html" class="footer-logo">NORDIC<span>.</span>FILM LABS</a>
+  <div class="footer-links">
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="projects.html">Projects</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <p class="footer-copy">© 2025 Nordic Film Labs ApS — Copenhagen, Denmark</p>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  // Filter
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = btn.dataset.filter;
+      document.querySelectorAll('.poster-card').forEach(card => {
+        if (f === 'all' || card.dataset.category === f) {
+          card.style.display = '';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    });
+  });
+
+  // Project modals
+  function openProject(id) {
+    document.getElementById('modal-' + id).classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+  function closeProject(id) {
+    document.getElementById('modal-' + id).classList.remove('open');
+    document.body.style.overflow = '';
+  }
+  document.querySelectorAll('.proj-modal').forEach(m => {
+    m.addEventListener('click', e => { if (e.target === m) { m.classList.remove('open'); document.body.style.overflow = ''; } });
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { document.querySelectorAll('.proj-modal.open').forEach(m => { m.classList.remove('open'); document.body.style.overflow = ''; }); }
+  });
+</script>
+</body>
+</html>

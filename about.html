@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>About — Nordic Film Labs</title>
+  <meta name="description" content="Nordic Film Labs is a Copenhagen-based film finance and brand partnership firm. Learn about our story, team, and values."/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    /* ── ABOUT-SPECIFIC ── */
+    .manifesto { background:var(--gray-dark); padding:100px 48px; }
+    .manifesto-inner { max-width:900px; margin:0 auto; text-align:center; }
+    .manifesto-quote { font-family:var(--font-display); font-size:clamp(36px,5vw,64px); line-height:1.1; letter-spacing:.02em; margin-bottom:40px; }
+    .manifesto-quote em { color:var(--gold); font-style:normal; }
+    .manifesto-attr { font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gray-text); }
+
+    /* STORY */
+    .story { background:var(--black); }
+    .story-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:start; margin-top:64px; }
+    .story-text p { font-size:19px; font-weight:300; line-height:1.75; color:rgba(240,237,230,.78); margin-bottom:28px; }
+    .story-text p strong { color:var(--gold); font-weight:600; }
+    .story-image { position:relative; }
+    .story-image img { width:100%; aspect-ratio:3/4; object-fit:cover; filter:brightness(.8) saturate(.85); display:block; }
+    .story-image-caption { position:absolute; bottom:-1px; left:0; right:0; padding:28px 24px; background:linear-gradient(to top,rgba(8,8,8,.95) 0%,transparent 100%); font-family:var(--font-mono); font-size:10px; letter-spacing:.14em; text-transform:uppercase; color:var(--gray-text); }
+
+    /* VALUES */
+    .values { background:var(--gray-dark); }
+    .values-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:64px; }
+    .value-card { background:var(--black); padding:48px 36px; border-bottom:2px solid transparent; transition:border-color .4s; }
+    .value-card:hover { border-color:var(--gold); }
+    .value-num { font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; color:var(--gold); opacity:.5; margin-bottom:24px; }
+    .value-title { font-family:var(--font-display); font-size:34px; letter-spacing:.04em; margin-bottom:16px; line-height:1; }
+    .value-text { font-size:15px; color:rgba(240,237,230,.55); line-height:1.65; font-weight:300; }
+
+    /* TEAM */
+    .team { background:var(--black); }
+    .team-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:32px; margin-top:64px; }
+    .team-card { position:relative; }
+    .team-img-wrap { position:relative; overflow:hidden; aspect-ratio:3/4; margin-bottom:20px; }
+    .team-img-wrap img { width:100%; height:100%; object-fit:cover; filter:brightness(.75) saturate(.7) grayscale(.3); transition:filter .5s,transform .5s; }
+    .team-card:hover .team-img-wrap img { filter:brightness(.85) saturate(1) grayscale(0); transform:scale(1.03); }
+    .team-img-wrap::after { content:''; position:absolute; bottom:0; left:0; right:0; height:40%; background:linear-gradient(to top,rgba(8,8,8,.9),transparent); }
+    .team-name { font-family:var(--font-display); font-size:28px; letter-spacing:.04em; margin-bottom:4px; }
+    .team-role { font-family:var(--font-mono); font-size:10px; letter-spacing:.16em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+    .team-bio { font-size:14px; color:rgba(240,237,230,.5); line-height:1.6; font-style:italic; }
+
+    /* TIMELINE */
+    .timeline { background:var(--gray-dark); }
+    .timeline-list { margin-top:64px; position:relative; }
+    .timeline-list::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:rgba(201,168,76,.2); }
+    .timeline-item { padding:0 0 56px 48px; position:relative; }
+    .timeline-item::before { content:''; position:absolute; left:-5px; top:6px; width:10px; height:10px; border-radius:50%; border:1px solid var(--gold); background:var(--gray-dark); }
+    .timeline-year { font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; color:var(--gold); text-transform:uppercase; margin-bottom:8px; }
+    .timeline-event { font-family:var(--font-display); font-size:28px; letter-spacing:.03em; margin-bottom:8px; }
+    .timeline-desc { font-size:15px; color:rgba(240,237,230,.5); line-height:1.6; max-width:560px; font-weight:300; }
+    .timeline-cols { display:grid; grid-template-columns:1fr 1fr; gap:0 80px; }
+
+    /* PARTNERS CTA */
+    .partners-cta { background:var(--black); text-align:center; }
+    .partners-cta h2 { font-family:var(--font-display); font-size:clamp(48px,7vw,96px); line-height:.95; letter-spacing:.02em; margin-bottom:32px; }
+    .partners-cta h2 em { color:var(--gold); font-style:normal; }
+    .partners-cta p { font-size:18px; font-style:italic; color:rgba(240,237,230,.5); max-width:440px; margin:0 auto 40px; }
+    .cta-buttons { display:flex; gap:20px; justify-content:center; flex-wrap:wrap; }
+
+    @media (max-width:900px) {
+      .story-grid { grid-template-columns:1fr; }
+      .values-grid { grid-template-columns:1fr; }
+      .team-grid { grid-template-columns:1fr 1fr; }
+      .timeline-cols { grid-template-columns:1fr; }
+      .manifesto { padding:72px 24px; }
+    }
+    @media (max-width:600px) {
+      .team-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<!-- MOBILE NAV -->
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html" onclick="closeMobileNav()">Home</a>
+  <a href="about.html" onclick="closeMobileNav()">About</a>
+  <a href="services.html" onclick="closeMobileNav()">Services</a>
+  <a href="projects.html" onclick="closeMobileNav()">Projects</a>
+  <a href="contact.html" onclick="closeMobileNav()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="index.html" class="nav-logo">NORDIC<span>.</span>FILM LABS</a>
+  <ul class="nav-links">
+    <li><a href="about.html" class="active">About</a></li>
+    <li><a href="services.html">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta">Get in Touch</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- PAGE HERO -->
+<header class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1800&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-overlay-l"></div>
+  <div class="page-breadcrumb"><a href="index.html">Home</a> / About</div>
+  <h1 class="page-title">WHO<br>WE <em>ARE</em></h1>
+  <p class="page-subtitle">A Copenhagen-based firm built at the crossroads of cinema and capital.</p>
+</header>
+
+<!-- MANIFESTO -->
+<div class="manifesto">
+  <div class="manifesto-inner">
+    <p class="manifesto-quote fade-up">"Great stories deserve to be told. <em>We make sure they can be.</em>"</p>
+    <p class="manifesto-attr fade-up">— Nordic Film Labs, Founded 2025</p>
+  </div>
+</div>
+
+<!-- STORY -->
+<section class="story">
+  <div class="section-label">Our Story</div>
+  <div class="story-grid">
+    <div class="story-text fade-left">
+      <p>Nordic Film Labs was founded on a simple observation: too many extraordinary film projects fail to reach audiences — not because the stories aren't compelling, but because the financial infrastructure to support them simply isn't in place.</p>
+      <p>We set out to change that. Drawing on deep networks across <strong>Scandinavian and international film finance</strong>, private equity, and luxury brand partnerships, we built a firm that treats film investment as a serious asset class — while never losing sight of the art at its core.</p>
+      <p>Our dual focus — <strong>equity fundraising</strong> and <strong>brand placement</strong> — allows us to approach each project holistically. We don't just raise money; we architect complete financial ecosystems around productions, from SPV structuring and investor onboarding to strategic brand integrations that create value on both sides of the table.</p>
+      <p>Based in Copenhagen, we operate across Scandinavia, Europe, and internationally — with an eye toward co-productions and stories that travel.</p>
+    </div>
+    <div class="story-image fade-up">
+      <img src="https://images.unsplash.com/photo-1440404653325-ab127d49abc1?w=900&q=80" alt="Film production behind the scenes" loading="lazy"/>
+      <div class="story-image-caption">Behind the scenes — Nordic Film Labs production, 2025</div>
+    </div>
+  </div>
+</section>
+
+<!-- VALUES -->
+<section class="values">
+  <div class="section-label">What Drives Us</div>
+  <h2 class="section-title">OUR<br>VALUES</h2>
+  <div class="values-grid">
+    <div class="value-card fade-up">
+      <div class="value-num">01</div>
+      <h3 class="value-title">STORY FIRST</h3>
+      <p class="value-text">Every financial decision we make is in service of the story. We believe the best investment rationale always starts with a compelling creative vision — and we've built our process around protecting that.</p>
+    </div>
+    <div class="value-card fade-up">
+      <div class="value-num">02</div>
+      <h3 class="value-title">TRANSPARENT CAPITAL</h3>
+      <p class="value-text">Film investment has a reputation for opacity. We're building the opposite: rigorous structures, honest projections, and investor relationships built on trust and clear communication from day one.</p>
+    </div>
+    <div class="value-card fade-up">
+      <div class="value-num">03</div>
+      <h3 class="value-title">LONG-TERM THINKING</h3>
+      <p class="value-text">We're not deal-by-deal brokers. We build lasting relationships with filmmakers, investors, and brand partners — because the best work comes from people who trust each other across multiple projects.</p>
+    </div>
+    <div class="value-card fade-up">
+      <div class="value-num">04</div>
+      <h3 class="value-title">CULTURAL IMPACT</h3>
+      <p class="value-text">We measure success not only in returns, but in the resonance of the work. The films we support should matter — to audiences, to culture, and to the people who made them possible.</p>
+    </div>
+    <div class="value-card fade-up">
+      <div class="value-num">05</div>
+      <h3 class="value-title">NORDIC IDENTITY</h3>
+      <p class="value-text">Rooted in Scandinavian sensibility — understated, rigorous, and deeply thoughtful. We bring a Nordic lens to global storytelling, championing productions that carry that distinctive voice.</p>
+    </div>
+    <div class="value-card fade-up">
+      <div class="value-num">06</div>
+      <h3 class="value-title">BRAND INTEGRITY</h3>
+      <p class="value-text">Brand integration only works when it respects both the audience and the story. We broker partnerships that add value — not noise — to productions, and protect the creative integrity of every project we touch.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team">
+  <div class="section-label">The People</div>
+  <h2 class="section-title">OUR<br>TEAM</h2>
+  <div class="team-grid">
+    <div class="team-card fade-up">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&q=80" alt="Nicolai Afseus" loading="lazy"/>
+      </div>
+      <h3 class="team-name">NICOLAI AFSEUS</h3>
+      <div class="team-role">Co-Founder · CCO</div>
+      <p class="team-bio">Film financier and brand strategist with a track record across Scandinavian and international co-productions. Leads investor relations, capital structure, and brand partnership strategy at Nordic Film Labs.</p>
+    </div>
+    <div class="team-card fade-up">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&q=80" alt="Executive Producer" loading="lazy"/>
+      </div>
+      <h3 class="team-name">YOUR NAME</h3>
+      <div class="team-role">Executive Producer</div>
+      <p class="team-bio">Placeholder — add your team member bio here. A seasoned producer with experience across feature films, international festivals, and co-production structures.</p>
+    </div>
+    <div class="team-card fade-up">
+      <div class="team-img-wrap">
+        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=600&q=80" alt="Head of Brand Partnerships" loading="lazy"/>
+      </div>
+      <h3 class="team-name">YOUR NAME</h3>
+      <div class="team-role">Head of Brand Partnerships</div>
+      <p class="team-bio">Placeholder — add your team member bio here. Specialises in luxury brand integration and sponsorship strategy across film and cultural events, including Cannes and international festivals.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline">
+  <div class="section-label">Our Journey</div>
+  <h2 class="section-title">MILESTONES</h2>
+  <div class="timeline-cols">
+    <div class="timeline-list" style="margin-top:64px;">
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2023</div>
+        <div class="timeline-event">FOUNDATION</div>
+        <p class="timeline-desc">Nordic Film Labs founded in Copenhagen, with a mandate to modernise film finance for Scandinavian and co-production projects.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2024</div>
+        <div class="timeline-event">FIRST RAISES</div>
+        <p class="timeline-desc">Completed first private equity raise structures, onboarding angel and institutional investors into film SPVs for two feature productions.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2024</div>
+        <div class="timeline-event">BRAND DIVISION LAUNCH</div>
+        <p class="timeline-desc">Launched D Street Media Group brand partnerships division, brokering first luxury brand integrations across Nordic and international film productions.</p>
+      </div>
+    </div>
+    <div class="timeline-list" style="margin-top:64px;">
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2025</div>
+        <div class="timeline-event">KESSLER RAISE</div>
+        <p class="timeline-desc">Commenced DKK 4.5M equity raise for <em>Kessler – The Viking Warrior</em> under Brightside Pictures, structuring SPV, ECA escrow, and full investor documentation suite.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2025</div>
+        <div class="timeline-event">CANNES PARTNERSHIPS</div>
+        <p class="timeline-desc">Developed Cannes yacht sponsorship programme for <em>The Blue Mauritius</em>, securing luxury brand partnerships and high-net-worth investor exposure at festival level.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2026</div>
+        <div class="timeline-event">EXPANSION</div>
+        <p class="timeline-desc">Expanding into co-production advisory and a dedicated film fund structure targeting DKK 100M+ in LP capital for a slate of Nordic and international projects.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SCROLLING REEL -->
+<div class="img-reel" aria-hidden="true">
+  <div class="reel-strip">
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=780&q=70" alt="" loading="lazy"/></div>
+    <!-- duplicate -->
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1536440136628-849c177e76a1?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=780&q=70" alt="" loading="lazy"/></div>
+    <div class="reel-img"><img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?w=780&q=70" alt="" loading="lazy"/></div>
+  </div>
+</div>
+
+<!-- CTA -->
+<section class="partners-cta">
+  <h2 class="fade-up">LET'S BUILD<br>SOMETHING <em>TOGETHER</em></h2>
+  <p class="fade-up">Whether you're a filmmaker, investor, or brand — we want to hear about your project.</p>
+  <div class="cta-buttons fade-up">
+    <a href="contact.html" class="btn-primary">Get in Touch</a>
+    <a href="projects.html" class="btn-outline">View Our Projects</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <a href="index.html" class="footer-logo">NORDIC<span>.</span>FILM LABS</a>
+  <div class="footer-links">
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="projects.html">Projects</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <p class="footer-copy">© 2025 Nordic Film Labs ApS — Copenhagen, Denmark</p>
+</footer>
+
+<script src="shared.js"></script>
+</body>
+</html>

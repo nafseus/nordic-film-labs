@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Services — Nordic Film Labs</title>
+  <meta name="description" content="Nordic Film Labs offers film fundraising, brand placement, and investor relations services for film productions in Denmark and internationally."/>
+  <link rel="stylesheet" href="shared.css"/>
+  <style>
+    /* ── SERVICE DETAIL BLOCKS ── */
+    .service-intro { background:var(--gray-dark); padding:80px 48px; }
+    .service-intro-inner { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; max-width:1200px; }
+    .service-intro-text h2 { font-family:var(--font-display); font-size:clamp(40px,5vw,68px); line-height:1; letter-spacing:.02em; margin-bottom:24px; }
+    .service-intro-text h2 em { color:var(--gold); font-style:normal; }
+    .service-intro-text p { font-size:18px; font-weight:300; color:rgba(240,237,230,.7); line-height:1.7; }
+    .service-intro-stat { text-align:right; }
+    .service-intro-stat .big-num { font-family:var(--font-display); font-size:clamp(80px,10vw,140px); line-height:1; color:var(--gold); opacity:.6; }
+    .service-intro-stat p { font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--gray-text); }
+
+    /* SERVICE PILLARS */
+    .services-full { background:var(--black); }
+    .service-pillar { display:grid; grid-template-columns:1fr 1fr; gap:0; margin-top:80px; border:1px solid rgba(201,168,76,.1); }
+    .service-pillar:nth-child(even) .pillar-img { order:-1; }
+    .pillar-img { position:relative; min-height:500px; overflow:hidden; }
+    .pillar-img img { width:100%; height:100%; object-fit:cover; filter:brightness(.5) saturate(.7); transition:filter .5s; display:block; }
+    .service-pillar:hover .pillar-img img { filter:brightness(.65) saturate(.9); }
+    .pillar-number { position:absolute; top:32px; left:32px; font-family:var(--font-display); font-size:120px; line-height:1; color:rgba(201,168,76,.12); letter-spacing:-.02em; pointer-events:none; }
+    .pillar-content { padding:64px 56px; display:flex; flex-direction:column; justify-content:center; }
+    .pillar-tag { font-family:var(--font-mono); font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--gold); margin-bottom:24px; }
+    .pillar-title { font-family:var(--font-display); font-size:52px; letter-spacing:.03em; line-height:1; margin-bottom:24px; }
+    .pillar-desc { font-size:16px; color:rgba(240,237,230,.6); line-height:1.7; font-weight:300; margin-bottom:32px; }
+    .pillar-list { list-style:none; display:flex; flex-direction:column; gap:12px; margin-bottom:40px; }
+    .pillar-list li { display:flex; align-items:flex-start; gap:16px; font-size:15px; color:rgba(240,237,230,.65); line-height:1.5; }
+    .pillar-list li::before { content:'✦'; color:var(--gold); font-size:8px; margin-top:6px; flex-shrink:0; }
+
+    /* PROCESS DETAIL */
+    .process-detail { background:var(--gray-dark); }
+    .process-tabs { display:flex; gap:0; margin-top:48px; border-bottom:1px solid rgba(201,168,76,.15); }
+    .process-tab { font-family:var(--font-mono); font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--gray-text); padding:16px 32px; cursor:pointer; border-bottom:2px solid transparent; transition:all .3s; background:none; border-top:none; border-left:none; border-right:none; }
+    .process-tab.active, .process-tab:hover { color:var(--gold); border-bottom-color:var(--gold); }
+    .process-panels { margin-top:56px; }
+    .process-panel { display:none; animation:fadeIn .4s ease; }
+    .process-panel.active { display:grid; grid-template-columns:1fr 1fr; gap:80px; }
+    @keyframes fadeIn { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
+    .panel-steps { display:flex; flex-direction:column; gap:0; }
+    .panel-step { padding:28px 0; border-bottom:1px solid rgba(201,168,76,.1); display:flex; gap:28px; }
+    .panel-step:last-child { border-bottom:none; }
+    .ps-num { font-family:var(--font-display); font-size:36px; color:rgba(201,168,76,.25); flex-shrink:0; line-height:1; width:40px; }
+    .ps-title { font-family:var(--font-display); font-size:22px; letter-spacing:.04em; margin-bottom:6px; }
+    .ps-desc { font-size:14px; color:rgba(240,237,230,.5); line-height:1.6; font-weight:300; }
+    .panel-aside { padding-top:8px; }
+    .panel-aside img { width:100%; aspect-ratio:4/3; object-fit:cover; filter:brightness(.6) saturate(.7); margin-bottom:24px; }
+    .panel-aside-text { font-size:16px; font-style:italic; color:rgba(240,237,230,.55); line-height:1.65; }
+    .panel-aside-text strong { color:var(--gold); font-weight:600; font-style:normal; }
+
+    /* PRICING/ENGAGEMENT */
+    .engagement { background:var(--black); }
+    .engagement-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:64px; }
+    .engagement-card { background:var(--gray-dark); padding:48px 40px; position:relative; overflow:hidden; transition:background .4s; }
+    .engagement-card.featured { background:var(--gold); }
+    .engagement-card.featured .eng-tag,
+    .engagement-card.featured .eng-title,
+    .engagement-card.featured .eng-desc,
+    .engagement-card.featured .eng-list li { color:var(--black); }
+    .engagement-card.featured .eng-list li::before { color:var(--black); }
+    .engagement-card:not(.featured):hover { background:#222; }
+    .eng-tag { font-family:var(--font-mono); font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--gold); margin-bottom:24px; }
+    .eng-title { font-family:var(--font-display); font-size:40px; letter-spacing:.03em; margin-bottom:16px; line-height:1; }
+    .eng-desc { font-size:15px; color:rgba(240,237,230,.55); line-height:1.6; margin-bottom:28px; }
+    .eng-list { list-style:none; display:flex; flex-direction:column; gap:10px; margin-bottom:36px; }
+    .eng-list li { display:flex; align-items:flex-start; gap:14px; font-size:14px; color:rgba(240,237,230,.6); }
+    .eng-list li::before { content:'—'; color:var(--gold); flex-shrink:0; }
+
+    /* FAQ */
+    .faq { background:var(--gray-dark); }
+    .faq-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 80px; margin-top:64px; }
+    .faq-item { padding:28px 0; border-bottom:1px solid rgba(201,168,76,.1); cursor:pointer; }
+    .faq-q { font-family:var(--font-display); font-size:22px; letter-spacing:.03em; display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+    .faq-icon { color:var(--gold); font-size:20px; flex-shrink:0; transition:transform .3s; }
+    .faq-item.open .faq-icon { transform:rotate(45deg); }
+    .faq-a { font-size:15px; color:rgba(240,237,230,.55); line-height:1.65; max-height:0; overflow:hidden; transition:max-height .4s ease,padding .3s; font-weight:300; }
+    .faq-item.open .faq-a { max-height:200px; padding-top:16px; }
+
+    @media (max-width:1000px) {
+      .service-pillar { grid-template-columns:1fr; }
+      .service-pillar:nth-child(even) .pillar-img { order:0; }
+      .pillar-img { min-height:320px; }
+      .service-intro-inner { grid-template-columns:1fr; }
+      .service-intro-stat { text-align:left; }
+      .process-panel.active { grid-template-columns:1fr; }
+      .panel-aside img { display:none; }
+      .engagement-grid { grid-template-columns:1fr; }
+      .faq-grid { grid-template-columns:1fr; }
+    }
+    @media (max-width:900px) {
+      .service-intro { padding:60px 24px; }
+      .pillar-content { padding:40px 32px; }
+      .process-tabs { overflow-x:auto; white-space:nowrap; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursor-ring"></div>
+
+<div class="mobile-nav" id="mobileNav">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="services.html">Services</a>
+  <a href="projects.html">Projects</a>
+  <a href="contact.html">Contact</a>
+</div>
+
+<nav id="mainNav">
+  <a href="index.html" class="nav-logo">NORDIC<span>.</span>FILM LABS</a>
+  <ul class="nav-links">
+    <li><a href="about.html">About</a></li>
+    <li><a href="services.html" class="active">Services</a></li>
+    <li><a href="projects.html">Projects</a></li>
+    <li><a href="contact.html">Contact</a></li>
+  </ul>
+  <a href="contact.html" class="nav-cta">Get in Touch</a>
+  <button class="hamburger" id="hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<header class="page-hero">
+  <div class="page-hero-bg" style="background-image:url('https://images.unsplash.com/photo-1579762715118-a6f1d4b934f1?w=1800&q=80')"></div>
+  <div class="page-hero-overlay"></div>
+  <div class="page-hero-overlay-l"></div>
+  <div class="page-breadcrumb"><a href="index.html">Home</a> / Services</div>
+  <h1 class="page-title">WHAT<br>WE <em>DO</em></h1>
+  <p class="page-subtitle">Two disciplines united by one mission — getting great films made and seen.</p>
+</header>
+
+<!-- SERVICE INTRO NUMBERS -->
+<div class="service-intro">
+  <div class="service-intro-inner">
+    <div class="service-intro-text fade-left">
+      <h2>FILM FINANCE <em>&amp; BRAND</em><br>STRATEGY</h2>
+      <p>We work at the intersection of creative ambition and commercial reality. Whether you're a filmmaker who needs a capital structure, or a brand seeking authentic cultural placement — our services are designed to move fast, protect both parties, and deliver measurable results.</p>
+    </div>
+    <div class="service-intro-stat fade-up">
+      <div class="big-num">3</div>
+      <p>Core service disciplines,<br>one integrated approach</p>
+    </div>
+  </div>
+</div>
+
+<!-- SERVICE PILLARS -->
+<section class="services-full">
+
+  <!-- PILLAR 1: FILM FUNDRAISING -->
+  <div class="service-pillar fade-up">
+    <div class="pillar-img">
+      <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?w=1000&q=80" alt="Film Fundraising" loading="lazy"/>
+      <div class="pillar-number">01</div>
+    </div>
+    <div class="pillar-content">
+      <div class="pillar-tag">Service 01 — Capital</div>
+      <h2 class="pillar-title">FILM<br>FUNDRAISING</h2>
+      <p class="pillar-desc">We structure, market, and close private equity raises for feature films, documentaries, and series. From first pitch to final close, we manage the complete fundraising lifecycle — so you can focus on making the film.</p>
+      <ul class="pillar-list">
+        <li>SPV formation and legal framework setup</li>
+        <li>Investor deck, financial modelling, and term sheets</li>
+        <li>ECA escrow and capital call mechanics</li>
+        <li>Waterfall recoupment structure and LP onboarding</li>
+        <li>Ongoing investor reporting through production</li>
+        <li>Angel, family office, and institutional investor outreach</li>
+      </ul>
+      <a href="contact.html" class="btn-primary">Discuss Your Raise</a>
+    </div>
+  </div>
+
+  <!-- PILLAR 2: BRAND PLACEMENT -->
+  <div class="service-pillar fade-up">
+    <div class="pillar-img">
+      <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=1000&q=80" alt="Brand Placement" loading="lazy"/>
+      <div class="pillar-number">02</div>
+    </div>
+    <div class="pillar-content">
+      <div class="pillar-tag">Service 02 — Brands</div>
+      <h2 class="pillar-title">BRAND<br>PLACEMENT</h2>
+      <p class="pillar-desc">We broker meaningful brand integrations that serve the story first — and deliver real commercial value to partners. We work with luxury, automotive, fashion, hospitality, and lifestyle brands who want cultural relevance, not just visibility.</p>
+      <ul class="pillar-list">
+        <li>Strategic brand–film matching and creative brief development</li>
+        <li>Product placement and set integration agreements</li>
+        <li>Festival sponsorship and luxury hospitality partnerships (Cannes, TIFF, Berlinale)</li>
+        <li>Co-branding opportunities with title cards and credits</li>
+        <li>Activation planning around theatrical and streaming release</li>
+        <li>Post-campaign measurement and reporting</li>
+      </ul>
+      <a href="contact.html" class="btn-primary">Explore Partnership</a>
+    </div>
+  </div>
+
+  <!-- PILLAR 3: INVESTOR RELATIONS -->
+  <div class="service-pillar fade-up">
+    <div class="pillar-img">
+      <img src="https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=1000&q=80" alt="Investor Relations" loading="lazy"/>
+      <div class="pillar-number">03</div>
+    </div>
+    <div class="pillar-content">
+      <div class="pillar-tag">Service 03 — Strategy</div>
+      <h2 class="pillar-title">INVESTOR<br>RELATIONS</h2>
+      <p class="pillar-desc">Film investment is complex. We make it legible. From the first pitch to post-release distribution accounting, we manage the investor relationship with the same rigour expected in any serious asset class.</p>
+      <ul class="pillar-list">
+        <li>Investment agreement drafting and negotiation support</li>
+        <li>Side letter structuring for strategic investors</li>
+        <li>Ongoing LP communication and reporting</li>
+        <li>Distribution accounting and recoupment waterfall execution</li>
+        <li>Film fund structuring for multi-project vehicles</li>
+        <li>Due diligence preparation and Q&amp;A management</li>
+      </ul>
+      <a href="contact.html" class="btn-primary">Talk Investor Strategy</a>
+    </div>
+  </div>
+
+</section>
+
+<!-- PROCESS DETAIL -->
+<section class="process-detail">
+  <div class="section-label">How We Work</div>
+  <h2 class="section-title">THE NORDIC FILM LABS<br><em>PROCESS</em></h2>
+  <div class="process-tabs">
+    <button class="process-tab active" data-panel="finance">Film Finance</button>
+    <button class="process-tab" data-panel="brands">Brand Placement</button>
+    <button class="process-tab" data-panel="ir">Investor Relations</button>
+  </div>
+  <div class="process-panels">
+
+    <div class="process-panel active" id="panel-finance">
+      <div class="panel-steps">
+        <div class="panel-step fade-up">
+          <div class="ps-num">01</div>
+          <div><div class="ps-title">PROJECT ASSESSMENT</div><p class="ps-desc">We evaluate creative viability, budget realism, distribution strategy, and the production team's track record before committing to a raise.</p></div>
+        </div>
+        <div class="panel-step fade-up">
+          <div class="ps-num">02</div>
+          <div><div class="ps-title">STRUCTURE DESIGN</div><p class="ps-desc">We architect the SPV, determine equity tiers, set recoupment waterfall mechanics, and draft the core investment agreement and term sheet.</p></div>
+        </div>
+        <div class="panel-step fade-up">
+          <div class="ps-num">03</div>
+          <div><div class="ps-title">INVESTOR OUTREACH</div><p class="ps-desc">We go to our network of angels, family offices, and institutional film investors with a polished pitch deck and compelling financial model.</p></div>
+        </div>
+        <div class="panel-step fade-up">
+          <div class="ps-num">04</div>
+          <div><div class="ps-title">CLOSE &amp; ONBOARD</div><p class="ps-desc">We coordinate legal sign-off, ECA escrow setup, and capital calls — then manage investor communications through production and release.</p></div>
+        </div>
+      </div>
+      <div class="panel-aside fade-up">
+        <img src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?w=700&q=80" alt="Film finance documents" loading="lazy"/>
+        <p class="panel-aside-text">Our structured approach has helped productions secure <strong>DKK 450M+</strong> in private capital — while giving investors the transparency and governance they expect from serious asset managers.</p>
+      </div>
+    </div>
+
+    <div class="process-panel" id="panel-brands">
+      <div class="panel-steps">
+        <div class="panel-step">
+          <div class="ps-num">01</div>
+          <div><div class="ps-title">BRIEF DEVELOPMENT</div><p class="ps-desc">We work with both the production and the brand to define what a successful placement looks like — creatively and commercially.</p></div>
+        </div>
+        <div class="panel-step">
+          <div class="ps-num">02</div>
+          <div><div class="ps-title">CREATIVE INTEGRATION</div><p class="ps-desc">We identify natural touchpoints in the script and production design where brand presence adds to the world — not interrupts it.</p></div>
+        </div>
+        <div class="panel-step">
+          <div class="ps-num">03</div>
+          <div><div class="ps-title">AGREEMENT &amp; DELIVERY</div><p class="ps-desc">We draft and execute placement agreements, coordinate with the production team, and oversee delivery of all contracted placements.</p></div>
+        </div>
+        <div class="panel-step">
+          <div class="ps-num">04</div>
+          <div><div class="ps-title">ACTIVATION &amp; REPORTING</div><p class="ps-desc">Post-delivery, we support release activation — press, social, festival appearances — and provide brand partners with exposure analytics and campaign reporting.</p></div>
+        </div>
+      </div>
+      <div class="panel-aside">
+        <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=700&q=80" alt="Brand partnership meeting" loading="lazy"/>
+        <p class="panel-aside-text">The best brand placements disappear into the world of the film. We've helped <strong>30+ luxury brands</strong> achieve exactly that — authentic presence that audiences remember.</p>
+      </div>
+    </div>
+
+    <div class="process-panel" id="panel-ir">
+      <div class="panel-steps">
+        <div class="panel-step">
+          <div class="ps-num">01</div>
+          <div><div class="ps-title">NARRATIVE CONSTRUCTION</div><p class="ps-desc">We build the investor story — pitch deck, financial projections, risk analysis, and market comparisons — into a coherent, compelling case.</p></div>
+        </div>
+        <div class="panel-step">
+          <div class="ps-num">02</div>
+          <div><div class="ps-title">DOCUMENT SUITE</div><p class="ps-desc">We draft or review investment agreements, side letters, FAQ appendices, and escrow instructions — ensuring everything is investor-grade before it leaves our desk.</p></div>
+        </div>
+        <div class="panel-step">
+          <div class="ps-num">03</div>
+          <div><div class="ps-title">ONGOING COMMS</div><p class="ps-desc">We issue regular investor updates through production — milestones, budget tracking, casting news — maintaining confidence and trust throughout the process.</p></div>
+        </div>
+        <div class="panel-step">
+          <div class="ps-num">04</div>
+          <div><div class="ps-title">RECOUPMENT EXECUTION</div><p class="ps-desc">When distribution revenue flows, we manage the waterfall — calculating and communicating returns to all stakeholders with full transparency.</p></div>
+        </div>
+      </div>
+      <div class="panel-aside">
+        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=700&q=80" alt="Investor relations" loading="lazy"/>
+        <p class="panel-aside-text">Film investors deserve the same standard of communication as any other asset class. <strong>We hold ourselves to that standard</strong> — and our investors notice the difference.</p>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ENGAGEMENT MODELS -->
+<section class="engagement">
+  <div class="section-label">How We Engage</div>
+  <h2 class="section-title">FIND YOUR<br><em>FIT</em></h2>
+  <div class="engagement-grid">
+    <div class="engagement-card fade-up">
+      <div class="eng-tag">For Filmmakers</div>
+      <h3 class="eng-title">PRODUCTION ADVISORY</h3>
+      <p class="eng-desc">You have the project. We bring the financial architecture, investor access, and brand relationships to make it happen.</p>
+      <ul class="eng-list">
+        <li>Full raise management</li>
+        <li>SPV and legal coordination</li>
+        <li>Investor deck and materials</li>
+        <li>Brand partnership brokering</li>
+        <li>Ongoing IR through production</li>
+      </ul>
+      <a href="contact.html" class="btn-outline">Pitch Your Film</a>
+    </div>
+    <div class="engagement-card featured fade-up">
+      <div class="eng-tag">Most Popular</div>
+      <h3 class="eng-title">FULL-SERVICE</h3>
+      <p class="eng-desc">End-to-end partnership from development through distribution accounting. Our most comprehensive engagement model.</p>
+      <ul class="eng-list">
+        <li>Everything in Production Advisory</li>
+        <li>Distribution strategy support</li>
+        <li>Festival positioning and Cannes access</li>
+        <li>Post-release recoupment management</li>
+        <li>LP reporting and ongoing IR</li>
+      </ul>
+      <a href="contact.html" class="btn-primary" style="background:var(--black);color:var(--gold);">Let's Talk</a>
+    </div>
+    <div class="engagement-card fade-up">
+      <div class="eng-tag">For Brands</div>
+      <h3 class="eng-title">BRAND PARTNERSHIP</h3>
+      <p class="eng-desc">Strategic placement in productions that align with your brand values and reach your target audience in an authentic context.</p>
+      <ul class="eng-list">
+        <li>Project matching and creative brief</li>
+        <li>Placement agreement management</li>
+        <li>Festival sponsorship packages</li>
+        <li>Release activation support</li>
+        <li>Exposure and ROI reporting</li>
+      </ul>
+      <a href="contact.html" class="btn-outline">Partner With Us</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq">
+  <div class="section-label">Common Questions</div>
+  <h2 class="section-title">FAQ</h2>
+  <div class="faq-grid">
+    <div>
+      <div class="faq-item">
+        <div class="faq-q">What types of films do you work with? <span class="faq-icon">+</span></div>
+        <div class="faq-a">We work across genres — drama, thriller, action, documentary — with a focus on projects that have strong commercial and creative merit. We particularly support Nordic and Scandinavian stories, as well as international co-productions that involve Nordic talent or locations.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What is a typical raise size? <span class="faq-icon">+</span></div>
+        <div class="faq-a">We have experience with raises from DKK 1M for short-form content up to DKK 100M+ for fund structures. Our sweet spot is feature films in the DKK 3M–20M range, where we can add the most value through our investor network and structuring expertise.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do you charge for your services? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Our fee structure varies by engagement type. For fundraising mandates we typically work on a retainer plus success fee. Brand placement is commission-based. Full-service engagements are structured on a project-by-project basis. Contact us to discuss your specific situation.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Do you invest directly in projects? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Nordic Film Labs itself does not take equity positions in productions — we act as advisors and placement agents. However, we are building a film fund vehicle (DFC Fund I) through which capital may be deployed into a slate of projects. Contact us to learn more about fund participation.</div>
+      </div>
+    </div>
+    <div>
+      <div class="faq-item">
+        <div class="faq-q">How does brand placement work creatively? <span class="faq-icon">+</span></div>
+        <div class="faq-a">We work closely with the director and production designer to ensure any brand integration feels organic to the world of the film. We never force placements that compromise creative integrity — if it doesn't serve the story, it doesn't happen. Brand partners understand and accept this as part of working with us.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">Can you help with Cannes or festival strategy? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Yes. We have experience developing festival presence including Cannes sponsorship packages, yacht hospitality, press strategy, and investor meet-and-greet programming. Festival positioning is often a key part of our full-service engagement for productions seeking international exposure.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">What markets do you operate in? <span class="faq-icon">+</span></div>
+        <div class="faq-a">We are headquartered in Copenhagen and primarily serve Scandinavian and Danish productions. We also work on international co-productions involving Nordic talent or locations, and have brand partner relationships across Denmark, Germany, the UK, and France.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q">How do I get started? <span class="faq-icon">+</span></div>
+        <div class="faq-a">Simply reach out via our contact form or email us directly. We'll schedule a first call to understand your project, timeline, and goals — and determine whether there's a good fit. We aim to respond to all inquiries within 48 hours.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section style="background:var(--black);text-align:center;padding:100px 48px;">
+  <div class="section-label" style="justify-content:center;">Next Step</div>
+  <h2 class="section-title fade-up" style="margin-bottom:24px;">READY TO<br>GET <em>STARTED?</em></h2>
+  <p class="fade-up" style="font-size:18px;font-style:italic;color:rgba(240,237,230,.5);max-width:420px;margin:0 auto 40px;">Tell us about your project and we'll be in touch within 48 hours.</p>
+  <div class="fade-up" style="display:flex;gap:20px;justify-content:center;flex-wrap:wrap;">
+    <a href="contact.html" class="btn-primary">Contact Us</a>
+    <a href="projects.html" class="btn-outline">See Our Work</a>
+  </div>
+</section>
+
+<footer>
+  <a href="index.html" class="footer-logo">NORDIC<span>.</span>FILM LABS</a>
+  <div class="footer-links">
+    <a href="about.html">About</a>
+    <a href="services.html">Services</a>
+    <a href="projects.html">Projects</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <p class="footer-copy">© 2025 Nordic Film Labs ApS — Copenhagen, Denmark</p>
+</footer>
+
+<script src="shared.js"></script>
+<script>
+  // Tab switching for process
+  document.querySelectorAll('.process-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.process-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.process-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('panel-' + tab.dataset.panel).classList.add('active');
+    });
+  });
+  // FAQ accordion
+  document.querySelectorAll('.faq-item').forEach(item => {
+    item.querySelector('.faq-q').addEventListener('click', () => {
+      item.classList.toggle('open');
+    });
+  });
+</script>
+</body>
+</html>
